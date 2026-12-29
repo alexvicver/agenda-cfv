@@ -1,0 +1,15 @@
+{
+ "versio": 1,
+ "sha": "8854e915c74b261cfea896441fde7446d7289dedf80d3115560f925cab63ce3b",
+ "prova": true,
+ "cap": "19, 20 I 22 DE DESEMBRE",
+ "dissabte": "2026-12-19",
+ "caduca": "2026-12-20",
+ "partits": [
+  "VILAVELLA A vs INCUSA (local): DISSABTE 19, 16:00",
+  "VILAVELLA B vs CASTELLNOVO (fora): DIMARTS 22, 19:00 · NOVA DATA",
+  "VILAVELLA C vs JÉRICA B (fora): DIMARTS 29, 18:30 · NOVA DATA",
+  "VILAVELLA D vs ONDA (local): DIUMENGE 20, 10:00"
+ ],
+ "sense_data": []
+}
