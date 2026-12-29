@@ -1,0 +1,33 @@
+name: Avisar de l'agenda
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", ".github/workflows/avisa.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: avisa
+  cancel-in-progress: false
+
+jobs:
+  avisa:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+      - uses: actions/deploy-pages@v5
+      - run: python3 avisa.py

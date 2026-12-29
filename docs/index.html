@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Agenda de partits · CF Vilavella</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#15151a;color:#fff;padding:16px;max-width:520px;margin:auto;text-align:center}
+h1{font-size:1.2rem;margin:4px 0 14px}
+img{width:100%;border-radius:12px;display:block}
+button,a.boto{display:block;width:100%;margin-top:12px;padding:16px;border-radius:12px;font:700 1.1rem system-ui,sans-serif;text-decoration:none;text-align:center}
+#compartir{border:0;background:#f0a81e;color:#15151a}
+a.boto{color:#fff;border:2px solid #fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1 id="estat">Carregant la imatge…</h1>
+<div id="tot" hidden>
+  <img id="agenda" alt="Agenda de partits">
+  <button id="compartir">Compartir</button>
+  <a class="boto" id="baixar">Baixar la imatge</a>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+(async () => {
+  const i = new URLSearchParams(location.search).get('i') || '';
+  if (!/^(prova-)?\d{4}-\d\d-\d\d-\d+$/.test(i)) throw new Error('imatge');
+  const r = await fetch('a/' + i + '.jpg', {cache: 'no-store'});
+  if (!r.ok) throw new Error('imatge');
+  const imatge = await r.blob();
+  const fitxer = new File([imatge], 'agenda-' + i + '.jpg', {type: 'image/jpeg'});
+  const url = URL.createObjectURL(imatge);
+  $('agenda').src = url;
+  $('baixar').href = url;
+  $('baixar').download = fitxer.name;
+  $('estat').textContent = 'Agenda de partits';
+  $('tot').hidden = false;
+  $('compartir').hidden = !(navigator.canShare && navigator.canShare({files: [fitxer]}));
+  $('compartir').onclick = () => navigator.share({files: [fitxer]}).catch(() => {});
+})().catch(() => { $('estat').textContent = 'No hi ha cap imatge.'; });
+</script>
+</body>
+</html>

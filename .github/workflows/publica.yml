@@ -1,0 +1,68 @@
+name: Publicar l'agenda
+
+# El "toc": l'amo del repositori respon "publica" a l'avis (val des del correu).
+on:
+  issue_comment:
+    types: [created]
+  workflow_dispatch:   # no publica res: comprova les claus
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  publica:
+    # El repositori es public: nomes val l'amo, i nomes sobre els avisos del bot.
+    if: >-
+      github.event_name == 'issue_comment' &&
+      github.event.comment.user.login == github.repository_owner &&
+      github.event.issue.user.login == 'github-actions[bot]' &&
+      startsWith(github.event.comment.body, 'publica')
+    concurrency:
+      group: publica
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUTF8: "1"
+      NUMERO: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Publicar
+        id: publica
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          COS: ${{ github.event.issue.body }}
+          COMENTARI_TEXT: ${{ github.event.comment.body }}
+          COMENTARI_ID: ${{ github.event.comment.id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 publica.py
+
+      - name: Contestar
+        if: always()
+        env:
+          TANCAR: ${{ steps.publica.outputs.tancar }}
+          ESTAT: ${{ steps.publica.outcome }}
+        run: |
+          if [ "$ESTAT" != "success" ]; then
+            echo "❌ La publicació ha fallat. Mira Facebook i Instagram abans de compartir-la a mà. Registre: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > resposta.md
+          fi
+          [ -f resposta.md ] || exit 0
+          gh issue comment "$NUMERO" --body-file resposta.md
+          if [ "$TANCAR" = "true" ]; then gh issue close "$NUMERO"; fi
+
+  comprova:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          PYTHONUTF8: "1"
+        run: python3 publica.py comprova

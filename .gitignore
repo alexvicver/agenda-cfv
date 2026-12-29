@@ -1,0 +1,18 @@
+# El repositori es PUBLIC: nomes es puja el que esta en aquesta llista.
+*
+!.gitignore
+!README.md
+!puja.py
+!avisa.py
+!publica.py
+!test_publica.py
+!.github/
+!.github/workflows/
+!.github/workflows/avisa.yml
+!.github/workflows/publica.yml
+!docs/
+!docs/index.html
+!docs/privacitat.html
+!docs/a/
+!docs/a/*.jpg
+!docs/a/*.json
