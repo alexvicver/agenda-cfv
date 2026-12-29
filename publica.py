@@ -60,7 +60,17 @@ def crida(url, dades=None, **params):
         raise RuntimeError("No ha contestat (%s)." % type(e).__name__) from None
 
 
+def clau_pagina(clau):
+    """Accepta la clau de la pagina o la de l'usuari de sistema (no caduca): d'esta ultima
+    trau la de la pagina. Si no pot, torna la mateixa."""
+    try:
+        return crida("%s/%s" % (API, PAGINA_FB), fields="access_token", access_token=clau)["access_token"]
+    except (RuntimeError, KeyError):
+        return clau
+
+
 def facebook(clau, imatge):
+    clau = clau_pagina(clau)
     r = crida("%s/%s/photos" % (API, PAGINA_FB), {"url": imatge, "access_token": clau})
     return r.get("post_id") or r["id"]
 
@@ -237,6 +247,8 @@ def comprova():
             linies.append("➖ %s: encara no hi ha clau." % xarxa)
             be = False
             continue
+        if xarxa == "Facebook":
+            clau = clau_pagina(clau)
         try:
             qui = crida("%s/%s" % (API, desti), fields="id," + camp, access_token=clau)
             if xarxa == "Facebook" and qui["id"] != PAGINA_FB:

@@ -98,6 +98,15 @@ class Proves(unittest.TestCase):
         self.publica()
         self.assertEqual(self.crides, [])
 
+    def test_clau_de_sistema_o_de_pagina(self):
+        p.crida = lambda url, **k: {"access_token": "de-pagina"}
+        self.assertEqual(p.clau_pagina("de-sistema"), "de-pagina")
+
+        def falla(url, **k):
+            raise p.Rebutjat("no")
+        p.crida = falla
+        self.assertEqual(p.clau_pagina("la-mateixa"), "la-mateixa")
+
 
 if __name__ == "__main__":
     unittest.main()
